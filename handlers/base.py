@@ -26,7 +26,8 @@ async def main_menu(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     try:  
         keyboard = [
             ["Гадать"],
-            ["Как гадать", "Мои лимиты"]
+            ["Как гадать", "Мои лимиты"],
+            ["Пополнить лимиты"]
         ]
         reply_markup = ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
         context.user_data['mode'] = 'main_menu'

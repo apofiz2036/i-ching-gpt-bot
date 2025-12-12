@@ -23,6 +23,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from utils.scheduler import reset_daily_limits
 from data.export_to_cloud import export_to_csv, upload_to_yandex
 from utils.logging import setup_logging, send_error_to_admin
+from utils.payment import payment_message, handle_payment_input
 from config import TELEGRAM_BOT_TOKEN, ADMIN_ID
 
 load_dotenv()
@@ -42,6 +43,8 @@ async def handle_menu(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
         if text == "Гадать":
             await guess_mode(update, context)
+        elif text == "Пополнить лимиты":
+            await payment_message(update, context)
         elif text == "Как гадать":
             with open('text/how_to_guess.txt', 'r', encoding='utf-8') as file:
                 text = file.read()      
@@ -73,14 +76,24 @@ def setup_handlers(application) -> None:
         application.add_handler(CommandHandler("start", start))
         application.add_handler(CommandHandler("menu", menu_command))
 
-        # Обработчики меню
         menu_filters = filters.TEXT & (
             filters.Regex("^Гадать$") |
+            filters.Regex("^Пополнить лимиты$") |
             filters.Regex("^Как гадать$") |
             filters.Regex("^Мои лимиты$") |
             filters.Regex("^Главное меню$")
         )
+
+        # Обработчики меню
         application.add_handler(MessageHandler(menu_filters, handle_menu))
+
+        # Обработчики оплаты
+        application.add_handler(
+            MessageHandler(
+                filters.TEXT & ~filters.User(int(ADMIN_ID)) & ~menu_filters,
+                handle_payment_input
+            )
+        )
 
         #Обработчики администратора
         setup_admin_handlers(application)
